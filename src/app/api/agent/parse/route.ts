@@ -55,7 +55,7 @@ JSON:`;
           temperature: 0.1,
         });
         
-        let text = response.choices[0].message.content.trim();
+        let text = (response.choices[0].message.content || "").trim();
         text = text.replace(/```json/g, '').replace(/```/g, '').trim();
         
         const aiParsed = JSON.parse(text);

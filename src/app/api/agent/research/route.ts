@@ -37,7 +37,7 @@ export async function POST(req: Request) {
         temperature: 0.7,
       });
       
-      generatedText = response.choices[0].message.content.trim();
+      generatedText = (response.choices[0].message.content || "").trim();
     } catch (hfError) {
       console.warn("Hugging Face API failed (Free tier overload). Falling back to mock data.", hfError);
       
