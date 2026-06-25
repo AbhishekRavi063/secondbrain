@@ -319,7 +319,7 @@ export default function Home() {
     const tempId = Math.random().toString();
     setTasks(tasks.map(t => {
       if (t.id === taskId) {
-        return { ...t, subtasks: [...t.subtasks, { id: tempId, task_id: taskId, title: tempTitle, assignee_id: null, created_at: new Date().toISOString() }] };
+        return { ...t, subtasks: [...t.subtasks, { id: tempId, title: tempTitle, status: 'pending', assignee_id: undefined }] };
       }
       return t;
     }));
