@@ -355,7 +355,7 @@ export default function Home() {
           setInboxMessages(prev => [{
             id: Math.random().toString(),
             message: `Canvas Rewritten: The Agent has updated the Canvas document for "${task.title}" to include your newly added Molecule.`,
-            timestamp: new Date().toISOString(),
+            timestamp: new Date(),
             read: false
           }, ...prev]);
 
