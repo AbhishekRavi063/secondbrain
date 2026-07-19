@@ -29,44 +29,80 @@ export default function Home() {
   // Form State
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [tag, setTag] = useState("geek");
   const [phaseNum, setPhaseNum] = useState(1);
 
   // Helpers
   const activeProject = projects.find(p => p.id === activeProjectId);
 
   const startNewProject = () => {
+    setActiveProjectId(null);
     setTitle("");
     setDescription("");
-    setTag("geek");
     setPhaseNum(1);
     setCurrentView("writing");
   };
 
+  const openPhaseEditor = (projectId: string, pNum: number) => {
+    setActiveProjectId(projectId);
+    setPhaseNum(pNum);
+    
+    const project = projects.find(p => p.id === projectId);
+    const existingPhase = project?.phases.find(ph => ph.id === pNum);
+    
+    if (existingPhase) {
+      setTitle(existingPhase.title);
+      setDescription(existingPhase.description);
+    } else {
+      setTitle("");
+      setDescription("");
+    }
+    
+    setCurrentView("writing");
+  };
+
   const saveNote = () => {
-    if (!title && !description) return;
+    if (!title && !description) {
+      setCurrentView(activeProjectId ? "map" : "home");
+      return;
+    }
 
-    const newProject: Project = {
-      id: Math.random().toString(),
-      title: title || "Untitled",
-      tag: tag,
-      createdAt: new Date(),
-      phases: [
-        {
-          id: phaseNum,
-          title,
-          description,
+    if (activeProjectId) {
+      setProjects(projects.map(p => {
+        if (p.id === activeProjectId) {
+          const existingPhaseIndex = p.phases.findIndex(ph => ph.id === phaseNum);
+          let newPhases = [...p.phases];
+          if (existingPhaseIndex >= 0) {
+            newPhases[existingPhaseIndex] = { id: phaseNum, title, description };
+          } else {
+            newPhases.push({ id: phaseNum, title, description });
+          }
+          return { ...p, phases: newPhases };
         }
-      ]
-    };
-
-    setProjects([...projects, newProject]);
-    setCurrentView("home");
+        return p;
+      }));
+      setCurrentView("map");
+    } else {
+      const newProject: Project = {
+        id: Math.random().toString(),
+        title: title || "Untitled Note",
+        tag: "Atomic Note",
+        createdAt: new Date(),
+        phases: [{ id: phaseNum, title, description }]
+      };
+      setProjects([...projects, newProject]);
+      setCurrentView("home");
+    }
   };
 
   const openProjectMap = (id: string) => {
     setActiveProjectId(id);
     setCurrentView("map");
+  };
+
+  const formatDate = (date?: Date) => {
+    const d = date || new Date();
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + 
+           d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
   };
 
   // Folder SVG Component
@@ -122,7 +158,7 @@ export default function Home() {
 
       {currentView === "writing" && (
         <div className="px-6 pt-4 h-full relative flex flex-col">
-          <div className="text-xs text-gray-400 mb-6">15th July 10pm</div>
+          <div className="text-xs text-gray-400 mb-6">{formatDate()}</div>
 
           <textarea
             placeholder="What is the one idea you learned?"
@@ -133,7 +169,7 @@ export default function Home() {
           
           <div className="flex mb-8">
             <span className="px-3 py-1 bg-red-100 text-red-400 rounded-md text-sm">
-              Atomic Note
+              {activeProjectId ? `Phase ${phaseNum}` : "Atomic Note"}
             </span>
           </div>
 
@@ -160,7 +196,7 @@ export default function Home() {
       {currentView === "map" && activeProject && (
         <div className="px-6 pt-4 h-full relative flex flex-col">
           <div className="flex justify-between items-start mb-6">
-            <div className="text-xs text-gray-400 mt-2">Date and Time</div>
+            <div className="text-xs text-gray-400 mt-2">{formatDate(activeProject.createdAt)}</div>
             <Moon className="w-6 h-6 text-gray-800 opacity-60" strokeWidth={1.5} />
           </div>
 
@@ -173,14 +209,15 @@ export default function Home() {
           </div>
 
           <div className="flex flex-col gap-y-10 items-start pl-8 overflow-y-auto pb-24">
-            {[1, 2, 3, 4, 5, 6].map((phaseNum) => {
-              const hasData = activeProject.phases.some(p => p.id === phaseNum);
+            {[1, 2, 3, 4, 5, 6].map((pNum) => {
+              const hasData = activeProject.phases.some(p => p.id === pNum);
               return (
                 <div
-                  key={phaseNum}
-                  className="flex flex-col items-center group"
+                  key={pNum}
+                  onClick={() => openPhaseEditor(activeProject.id, pNum)}
+                  className="flex flex-col items-center group cursor-pointer"
                 >
-                  <div className={`w-14 h-12 rounded-[45%] border-[2px] flex items-center justify-center relative ${
+                  <div className={`w-14 h-12 rounded-[45%] border-[2px] flex items-center justify-center relative transition-transform hover:scale-110 ${
                     hasData ? "border-gray-800" : "border-gray-300 opacity-60"
                   }`}>
                     <div className={`absolute -right-2 -bottom-2 w-4 h-4 border-b-2 border-r-2 rounded-br-lg ${
@@ -188,14 +225,14 @@ export default function Home() {
                     }`} style={{transform: "rotate(45deg)"}} />
                   </div>
                   <span className={`text-sm mt-2 ${hasData ? "text-gray-800" : "text-gray-400"}`}>
-                    Phase {phaseNum}
+                    Phase {pNum}
                   </span>
                 </div>
               );
             })}
           </div>
 
-          {/* Back button (added for UX to get back to home) */}
+          {/* Back button */}
           <button
             onClick={() => setCurrentView("home")}
             className="absolute bottom-8 right-6 z-10 w-14 h-14 bg-gray-200 text-gray-800 rounded-full flex items-center justify-center shadow-lg hover:bg-gray-300 transition-colors"
