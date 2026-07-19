@@ -141,12 +141,12 @@ export default function Home() {
             placeholder="Explain it in your own words..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="flex-1 text-xl text-gray-500 bg-transparent border-none outline-none placeholder:text-gray-400 resize-none"
+            className="flex-1 text-xl text-gray-500 bg-transparent border-none outline-none placeholder:text-gray-400 resize-none pb-24"
           />
 
           <button
             onClick={saveNote}
-            className={`absolute bottom-12 right-8 w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-colors border-2 border-gray-800 ${
+            className={`absolute bottom-8 right-6 z-10 w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-colors border-2 border-gray-800 ${
               title || description ? 'bg-gray-800 text-white' : 'bg-transparent text-gray-800'
             }`}
           >
@@ -198,7 +198,7 @@ export default function Home() {
           {/* Back button (added for UX to get back to home) */}
           <button
             onClick={() => setCurrentView("home")}
-            className="absolute bottom-12 right-8 w-14 h-14 bg-gray-200 text-gray-800 rounded-full flex items-center justify-center shadow-lg hover:bg-gray-300 transition-colors"
+            className="absolute bottom-8 right-6 z-10 w-14 h-14 bg-gray-200 text-gray-800 rounded-full flex items-center justify-center shadow-lg hover:bg-gray-300 transition-colors"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 12H5M12 19l-7-7 7-7" />
